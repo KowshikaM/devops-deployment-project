@@ -1,3 +1,4 @@
+
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -6,14 +7,30 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN groupadd --system appuser && useradd --system --gid appuser --create-home appuser
+# Update Debian security packages and remove package-manager cache
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
+# Create a non-root application user
+RUN groupadd --system appuser \
+    && useradd --system --gid appuser --create-home appuser
+
+# Copy application dependencies
 COPY application/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
 
+# Upgrade vulnerable Python packaging tools
+RUN python -m pip install --no-cache-dir --upgrade \
+    pip setuptools wheel \
+    && python -m pip install --no-cache-dir -r requirements.txt
+
+# Copy application source
 COPY application/app.py ./app.py
 
+# Run as non-root user
 USER appuser
+
 EXPOSE 5000
 
 HEALTHCHECK --interval=20s --timeout=5s --start-period=10s --retries=3 \

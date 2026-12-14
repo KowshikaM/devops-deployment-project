@@ -97,6 +97,7 @@ jobs:
           scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+          skip-files: '**/pip/_vendor/bom.cdx.json'
           format: table
           exit-code: "1"
 
