@@ -1,0 +1,66 @@
+name: Continuous Deployment (CD)
+
+on:
+  workflow_run:
+    workflows: ["Continuous Integration (CI)"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-to-production:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the exact commit tested by CI
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Validate deployment commit and derive image name
+        id: deployment
+        shell: bash
+        run: |
+          SHA="${{ github.event.workflow_run.head_sha }}"
+          if [[ ! "$SHA" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "Invalid commit SHA; refusing deployment."
+            exit 1
+          fi
+          IMAGE_ID="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          echo "image_id=${IMAGE_ID}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=${SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Copy deployment configuration to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+          source: "docker/docker-compose.yml,nginx/nginx.conf,monitoring/,scripts/"
+          target: "/opt/auriseg-app"
+          overwrite: true
+
+      - name: Deploy image and verify health
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+          IMAGE_ID: ${{ steps.deployment.outputs.image_id }}
+          IMAGE_TAG: ${{ steps.deployment.outputs.image_tag }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+          envs: GHCR_USERNAME,GHCR_READ_TOKEN,IMAGE_ID,IMAGE_TAG
+          script: |
+            chmod +x /opt/auriseg-app/scripts/*.sh
+            bash /opt/auriseg-app/scripts/deploy.sh "$IMAGE_TAG" "$IMAGE_ID"
