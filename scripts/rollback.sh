@@ -43,7 +43,7 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d web-app
 
 if bash "$APP_DIR/scripts/health-check.sh" "http://127.0.0.1:5000/health" &&
    bash "$APP_DIR/scripts/health-check.sh" "http://127.0.0.1/health"; then
-  printf '%s' "$current_tag" > "$LAST_GOOD_FILE"
+  printf '%s' "$previous_tag" > "$LAST_GOOD_FILE"
   echo "Rollback successful. ${previous_tag} is running."
 else
   echo "CRITICAL: rollback image did not pass health checks." >&2
