@@ -3,7 +3,7 @@
 ## 1. Prerequisites
 
 - Ubuntu Server 24.04 LTS EC2 instance.
-- GitHub repository with `main` and `dev` branches.
+- GitHub repository with `main` and `development` branches.
 - GitHub Container Registry (GHCR).
 - Docker Engine, Docker Compose plugin, Nginx, curl and UFW.
 - A GitHub classic personal access token with `read:packages` permission for the EC2 host to pull a private GHCR package.
@@ -36,7 +36,7 @@ For a production deployment, prefer a deployment mechanism such as AWS Systems M
 
 ## 3. GitHub Actions secrets
 
-Add these repository secrets under **Settings → Secrets and variables → Actions**:
+Add these repository secrets under **Settings â†’ Secrets and variables â†’ Actions**:
 
 | Secret | Value |
 |---|---|
@@ -54,9 +54,9 @@ After the first successful CI run on `main`, open the repository's package in Gi
 
 ## 5. Branch strategy
 
-- `dev`: development and integration.
+- `development`: development and integration.
 - `main`: production branch.
-- Push feature work to `dev`, open a pull request into `main`, and merge only after CI passes.
+- Push feature work to `development`, open a pull request into `main`, and merge only after CI passes.
 - Enable branch protection/rulesets in GitHub settings. Require a pull request and the `build-test-scan` status check. The workflow files do not automatically enable repository settings.
 
 ## 6. First deployment
