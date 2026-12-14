@@ -1,10 +1,16 @@
+
 name: Continuous Integration (CI)
 
 on:
   push:
-    branches: [main, dev]
+    branches:
+      - main
+      - development
+
   pull_request:
-    branches: [main, dev]
+    branches:
+      - main
+      - development
 
 permissions:
   contents: read
@@ -16,15 +22,18 @@ jobs:
   build-test-scan:
     name: build-test-scan
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       packages: write
       security-events: write
 
     steps:
+      # 1. Checkout source code
       - name: Checkout source
         uses: actions/checkout@v4
 
+      # 2. Set up Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -32,18 +41,22 @@ jobs:
           cache: pip
           cache-dependency-path: application/dev-requirements.txt
 
+      # 3. Install dependencies
       - name: Install application and test dependencies
         run: python -m pip install -r application/dev-requirements.txt
 
+      # 4. Code quality check
       - name: Run Flake8
         run: flake8 application --max-line-length=120
 
+      # 5. Run unit tests
       - name: Run unit tests
         env:
           PYTHONPATH: application
         run: pytest -v application/test_app.py
 
-      - name: Scan repository dependencies, secrets and configuration
+      # 6. Scan source code, dependencies, secrets and configuration
+      - name: Scan repository with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
@@ -54,6 +67,7 @@ jobs:
           format: table
           exit-code: "1"
 
+      # 7. Normalize Docker image name for GHCR
       - name: Normalize GHCR image name
         id: image
         shell: bash
@@ -61,9 +75,11 @@ jobs:
           IMAGE_ID="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
           echo "image_id=${IMAGE_ID}" >> "$GITHUB_OUTPUT"
 
+      # 8. Set up Docker Buildx
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # 9. Build Docker image
       - name: Build Docker image for testing
         uses: docker/build-push-action@v6
         with:
@@ -73,8 +89,9 @@ jobs:
           push: false
           tags: ${{ steps.image.outputs.image_id }}:${{ github.sha }}
 
-      - name: Scan built Docker image
-        uses: aquasecurity/trivy-action@0.28.0
+      # 10. Scan Docker image for vulnerabilities
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.image.outputs.image_id }}:${{ github.sha }}
           scanners: vuln
@@ -83,6 +100,7 @@ jobs:
           format: table
           exit-code: "1"
 
+      # 11. Authenticate with GitHub Container Registry
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
@@ -91,9 +109,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # 12. Push image only from production branch
       - name: Push immutable SHA image and latest tag
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
         run: |
-          docker tag "${{ steps.image.outputs.image_id }}:${{ github.sha }}" "${{ steps.image.outputs.image_id }}:latest"
-          docker push "${{ steps.image.outputs.image_id }}:${{ github.sha }}"
-          docker push "${{ steps.image.outputs.image_id }}:latest"
+          IMAGE="${{ steps.image.outputs.image_id }}"
+
+          docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
+
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
