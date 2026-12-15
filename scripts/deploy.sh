@@ -6,7 +6,7 @@ IMAGE_NAME="${2:-}"
 GHCR_USER="${GHCR_USERNAME:-}"
 GHCR_TOKEN="${GHCR_READ_TOKEN:-}"
 
-APP_DIR="/opt/auriseg-app"
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOCKER_DIR="${APP_DIR}/docker"
 ENV_FILE="${DOCKER_DIR}/.env"
 COMPOSE_FILE="${DOCKER_DIR}/docker-compose.yml"
@@ -69,18 +69,6 @@ EOF
 chmod 600 "$tmp_env"
 mv "$tmp_env" "$ENV_FILE"
 
-# Install host Nginx reverse-proxy configuration and validate before reloading.
-sudo cp "$NGINX_SOURCE" "$NGINX_TARGET"
-sudo ln -sfn "$NGINX_TARGET" /etc/nginx/sites-enabled/auriseg-app
-sudo rm -f /etc/nginx/sites-enabled/default
-if ! sudo nginx -t; then
-  echo "Nginx configuration validation failed; deployment stopped." >&2
-  if [[ -n "$CURRENT_TAG" ]]; then
-    bash "${APP_DIR}/scripts/rollback.sh"
-  fi
-  exit 1
-fi
-sudo systemctl reload nginx
 
 cd "$APP_DIR"
 if ! docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull web-app; then

@@ -10,59 +10,62 @@ permissions:
   contents: read
 
 jobs:
-  deploy-to-production:
+  deploy-to-wsl:
     if: >-
       vars.DEPLOYMENT_ENABLED == 'true' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.head_repository.full_name == github.repository
-    runs-on: ubuntu-latest
+
+    runs-on: [self-hosted, linux, x64]
+
     permissions:
       contents: read
+      packages: read
+
     steps:
-      - name: Check out the exact commit tested by CI
+      - name: Checkout exact CI-tested commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          path: source
 
-      - name: Validate deployment commit and derive image name
+      - name: Validate deployment image
         id: deployment
+        env:
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
-          SHA="${{ github.event.workflow_run.head_sha }}"
-          if [[ ! "$SHA" =~ ^[a-f0-9]{40}$ ]]; then
-            echo "Invalid commit SHA; refusing deployment."
+          if [[ ! "$DEPLOY_SHA" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "Invalid commit SHA"
             exit 1
           fi
-          IMAGE_ID="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
-          echo "image_id=${IMAGE_ID}" >> "$GITHUB_OUTPUT"
-          echo "image_tag=${SHA}" >> "$GITHUB_OUTPUT"
 
-      - name: Copy deployment configuration to EC2
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          port: 22
-          source: "docker/docker-compose.yml,nginx/nginx.conf,monitoring/,scripts/"
-          target: "/opt/auriseg-app"
-          overwrite: true
+          IMAGE_ID="ghcr.io/$(echo "$REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          echo "image_id=$IMAGE_ID" >> "$GITHUB_OUTPUT"
+          echo "image_tag=$DEPLOY_SHA" >> "$GITHUB_OUTPUT"
 
-      - name: Deploy image and verify health
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Sync deployment files to persistent project
+        env:
+          APP_DIR: /home/kowshika/auriseg-deployment
+        run: |
+          mkdir -p "$APP_DIR"/{docker,nginx,monitoring,scripts}
+
+          cp "$GITHUB_WORKSPACE/source/docker/docker-compose.yml" "$APP_DIR/docker/"
+          cp "$GITHUB_WORKSPACE/source/nginx/nginx.conf" "$APP_DIR/nginx/"
+          rsync -a "$GITHUB_WORKSPACE/source/monitoring/" "$APP_DIR/monitoring/"
+          rsync -a "$GITHUB_WORKSPACE/source/scripts/" "$APP_DIR/scripts/"
+
+          chmod +x "$APP_DIR"/scripts/*.sh
+
+      - name: Deploy and verify health
         env:
           GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
           GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
           IMAGE_ID: ${{ steps.deployment.outputs.image_id }}
           IMAGE_TAG: ${{ steps.deployment.outputs.image_tag }}
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          port: 22
-          envs: GHCR_USERNAME,GHCR_READ_TOKEN,IMAGE_ID,IMAGE_TAG
-          script: |
-            chmod +x /opt/auriseg-app/scripts/*.sh
-            bash /opt/auriseg-app/scripts/deploy.sh "$IMAGE_TAG" "$IMAGE_ID"
+        working-directory: /home/kowshika/auriseg-deployment
+        run: |
+          bash scripts/deploy.sh "$IMAGE_TAG" "$IMAGE_ID"
