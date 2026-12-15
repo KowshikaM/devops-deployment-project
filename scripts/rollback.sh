@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-APP_DIR="/opt/auriseg-app"
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${APP_DIR}/docker/.env"
 LAST_GOOD_FILE="${APP_DIR}/.last_working_tag"
 COMPOSE_FILE="${APP_DIR}/docker/docker-compose.yml"
