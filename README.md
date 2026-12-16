@@ -15,41 +15,50 @@ A practical end-to-end DevOps case-study implementation using GitHub Actions, Do
 
 ## Repository structure
 
-```text
+
 devops-deployment-project/
-â”œâ”€â”€ application/
-â”‚   â”œâ”€â”€ app.py
-â”‚   â”œâ”€â”€ requirements.txt
-â”‚   â”œâ”€â”€ dev-requirements.txt
-â”‚   â””â”€â”€ test_app.py
-â”œâ”€â”€ .github/workflows/
-â”‚   â”œâ”€â”€ ci.yml
-â”‚   â””â”€â”€ cd.yml
-â”œâ”€â”€ docker/
-â”‚   â”œâ”€â”€ Dockerfile
-â”‚   â”œâ”€â”€ docker-compose.yml
-â”‚   â””â”€â”€ .env.example
-â”œâ”€â”€ nginx/
-â”‚   â””â”€â”€ nginx.conf
-â”œâ”€â”€ monitoring/
-â”‚   â”œâ”€â”€ prometheus.yml
-â”‚   â””â”€â”€ grafana/
-â”‚       â”œâ”€â”€ dashboards/
-â”‚       â”‚   â””â”€â”€ auriseg-overview.json
-â”‚       â””â”€â”€ provisioning/
-â”œâ”€â”€ scripts/
-â”‚   â”œâ”€â”€ bootstrap-ubuntu.sh
-â”‚   â”œâ”€â”€ deploy.sh
-â”‚   â”œâ”€â”€ rollback.sh
-â”‚   â”œâ”€â”€ health-check.sh
-â”‚   â””â”€â”€ verify-local.sh
-â”œâ”€â”€ docs/
-â”‚   â”œâ”€â”€ architecture.md
-â”‚   â””â”€â”€ deployment-guide.md
-â”œâ”€â”€ .dockerignore
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
-```
+|
+|-- application/
+|   |-- app.py
+|   |-- requirements.txt
+|   |-- dev-requirements.txt
+|   `-- test_app.py
+|
+|-- .github/
+|   `-- workflows/
+|       |-- ci.yml
+|       `-- cd.yml
+|
+|-- docker/
+|   |-- Dockerfile
+|   |-- docker-compose.yml
+|   `-- .env.example
+|
+|-- nginx/
+|   `-- nginx.conf
+|
+|-- monitoring/
+|   |-- prometheus.yml
+|   `-- grafana/
+|       |-- dashboards/
+|       |   `-- auriseg-overview.json
+|       `-- provisioning/
+|
+|-- scripts/
+|   |-- bootstrap-ubuntu.sh
+|   |-- deploy.sh
+|   |-- rollback.sh
+|   |-- health-check.sh
+|   `-- verify-local.sh
+|
+|-- docs/
+|   |-- architecture.md
+|   `-- deployment-guide.md
+|
+|-- .dockerignore
+|-- .gitignore
+`-- README.md
+
 
 ## Prerequisites
 
