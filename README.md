@@ -28,44 +28,12 @@ A separate monitoring environment runs locally in WSL Ubuntu using Docker Compos
 
 ### Cloud deployment flow
 
-
-```mermaid
-flowchart TD
-    A["Developer"] --> B["GitHub Repository"]
-    B --> C["GitHub Actions CI"]
-    C --> D["Linting and Unit Tests"]
-    D --> E["Trivy Security Scanning"]
-    E --> F["Docker Image Build"]
-    F --> G["GitHub Container Registry (GHCR)"]
-    G --> H["GitHub Actions CD"]
-    H --> I["Self-hosted WSL Ubuntu Runner"]
-    I --> J["SSH Connection"]
-    J --> K["AWS EC2 Ubuntu Server"]
-    K --> L["Docker Application Container"]
-    L --> M["Nginx Reverse Proxy"]
-    M --> N["Public Website"]
-
-    style A fill:#fff,stroke:#000,color:#000
-    style N fill:#fff,stroke:#000,color:#000
-</mermaid>
-```
+    Developer → GitHub Repository → GitHub Actions CI → Linting and Unit Tests → Trivy Security Scanning → Docker Image Build → GHCR → GitHub Actions CD → Self-hosted WSL Runner → SSH → AWS EC2 Ubuntu → Docker Application → Nginx → Public Website.
 
 
 ### Local monitoring flow
 
-
-```mermaid
-flowchart TD
-    A["WSL Ubuntu"] --> B["Docker Compose"]
-    B --> C["Local Application and Monitoring Stack"]
-    C --> D["cAdvisor"]
-    D --> E["Prometheus"]
-    E --> F["Grafana Dashboard"]
-
-    style A fill:#fff,stroke:#000,color:#000
-    style F fill:#fff,stroke:#000,color:#000
-</mermaid>
-```
+    WSL Ubuntu → Docker Compose → Monitoring Services → cAdvisor → Prometheus → Grafana Dashboard.
 
 
 
