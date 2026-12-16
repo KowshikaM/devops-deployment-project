@@ -28,13 +28,46 @@ A separate monitoring environment runs locally in WSL Ubuntu using Docker Compos
 
 ### Cloud deployment flow
 
-Developer → GitHub Repository → GitHub Actions CI → Linting and Unit Tests → Trivy Security Scanning → Docker Image Build → GHCR → GitHub Actions CD → Self-hosted WSL Runner → SSH → AWS EC2 Ubuntu → Docker Application → Nginx → Public Website.
+
+```mermaid
+flowchart TD
+    A["Developer"] --> B["GitHub Repository"]
+    B --> C["GitHub Actions CI"]
+    C --> D["Linting and Unit Tests"]
+    D --> E["Trivy Security Scanning"]
+    E --> F["Docker Image Build"]
+    F --> G["GitHub Container Registry (GHCR)"]
+    G --> H["GitHub Actions CD"]
+    H --> I["Self-hosted WSL Ubuntu Runner"]
+    I --> J["SSH Connection"]
+    J --> K["AWS EC2 Ubuntu Server"]
+    K --> L["Docker Application Container"]
+    L --> M["Nginx Reverse Proxy"]
+    M --> N["Public Website"]
+
+    style A fill:#fff,stroke:#000,color:#000
+    style N fill:#fff,stroke:#000,color:#000
+</mermaid>
+```
+
 
 ### Local monitoring flow
 
-WSL Ubuntu → Docker Compose → Monitoring Services → cAdvisor → Prometheus → Grafana Dashboard.
 
-**Important:** The application is deployed on AWS EC2. The Prometheus, Grafana and cAdvisor monitoring stack is a separate local WSL environment. It does not currently collect remote EC2 metrics.
+```mermaid
+flowchart TD
+    A["WSL Ubuntu"] --> B["Docker Compose"]
+    B --> C["Local Application and Monitoring Stack"]
+    C --> D["cAdvisor"]
+    D --> E["Prometheus"]
+    E --> F["Grafana Dashboard"]
+
+    style A fill:#fff,stroke:#000,color:#000
+    style F fill:#fff,stroke:#000,color:#000
+</mermaid>
+```
+
+
 
 ## 3. Technologies Used
 
@@ -96,7 +129,6 @@ devops-deployment-project/
 └── README.md
 ```
 
-*Check the repository for the exact workflow and script filenames. The tree should match the files actually committed to GitHub.*
 
 ## 5. Prerequisites
 
