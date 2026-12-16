@@ -13,51 +13,45 @@ A practical end-to-end DevOps case-study implementation using GitHub Actions, Do
 - Container log rotation and operational troubleshooting commands.
 - Docker image hardening, non-root container execution and vulnerability scanning.
 
+
 ## Repository structure
 
-
+```text
 devops-deployment-project/
-|
-|-- application/
-|   |-- app.py
-|   |-- requirements.txt
-|   |-- dev-requirements.txt
-|   `-- test_app.py
-|
-|-- .github/
-|   `-- workflows/
-|       |-- ci.yml
-|       `-- cd.yml
-|
-|-- docker/
-|   |-- Dockerfile
-|   |-- docker-compose.yml
-|   `-- .env.example
-|
-|-- nginx/
-|   `-- nginx.conf
-|
-|-- monitoring/
-|   |-- prometheus.yml
-|   `-- grafana/
-|       |-- dashboards/
-|       |   `-- auriseg-overview.json
-|       `-- provisioning/
-|
-|-- scripts/
-|   |-- bootstrap-ubuntu.sh
-|   |-- deploy.sh
-|   |-- rollback.sh
-|   |-- health-check.sh
-|   `-- verify-local.sh
-|
-|-- docs/
-|   |-- architecture.md
-|   `-- deployment-guide.md
-|
-|-- .dockerignore
-|-- .gitignore
-`-- README.md
+├── application/
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── dev-requirements.txt
+│   └── test_app.py
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── cd.yml
+├── docker/
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   └── .env.example
+├── nginx/
+│   └── nginx.conf
+├── monitoring/
+│   ├── prometheus.yml
+│   └── grafana/
+│       ├── dashboards/
+│       │   └── auriseg-overview.json
+│       └── provisioning/
+├── scripts/
+│   ├── bootstrap-ubuntu.sh
+│   ├── deploy.sh
+│   ├── rollback.sh
+│   ├── health-check.sh
+│   └── verify-local.sh
+├── docs/
+│   ├── architecture.md
+│   └── deployment-guide.md
+├── .dockerignore
+├── .gitignore
+└── README.md
+```
 
 
 ## Prerequisites
